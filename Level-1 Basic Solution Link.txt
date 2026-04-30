@@ -1,0 +1,88 @@
+https://www.tinkercad.com/things/eYVXHFVywgr/editel?returnTo=%2Fdashboard%2Fdesigns%2Fcircuits&sharecode=nkJ1C5-EcCzXd2OpehEsycpgwpE85POu_PR_kwyEzAo
+
+Code:
+
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+#define TRIG 9
+#define ECHO 10
+#define Mot 12
+#define Buz 11
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+long duration;
+float distance;
+int percentage;
+int Motor;
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  
+  pinMode(Mot, OUTPUT);
+  pinMode(Buz, OUTPUT);
+  lcd.init();
+  lcd.backlight();
+
+  Serial.begin(9600);
+  Motor=1;
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  duration = pulseIn(ECHO, HIGH);
+
+  distance = duration * 0.034 / 2;
+
+  if (distance > 330) distance = 330;
+  if (distance < 40) distance = 40;
+
+  percentage = map(distance, 40, 330, 100, 0);
+  if (Motor == 1)
+     digitalWrite(Mot, LOW);
+  else
+     digitalWrite(Mot, HIGH);
+  
+  int newValue = Serial.parseInt();
+
+  if (newValue != 0) {
+      Motor = newValue;
+    }
+  
+  if (percentage < 20 || percentage > 95)
+     digitalWrite(Buz, HIGH);
+  else
+     digitalWrite(Buz, LOW);
+    
+  if (percentage < 20)
+    Motor = 2;
+  else if (percentage == 99)
+    Motor = 1;
+  
+  
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Level: ");
+  lcd.print(percentage);
+  lcd.print("%");
+  lcd.setCursor(0, 1);
+  lcd.print("Motor: ");
+  if (Motor == 1)
+  	lcd.print("Off");
+  else
+  	lcd.print("On");
+
+  Serial.print(percentage);
+  Serial.print("% ");
+  Serial.println(Motor);
+}
+
